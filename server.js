@@ -11,7 +11,15 @@ const app = express();
 
 // middlewares
 app.use(express.json());
-app.use(cors({ origin: "*", credentials: true }));
+app.use(
+  cors({
+    origin: [
+      "http://localhost:5173",
+      "https://cafe-ordering-frontend.vercel.app"
+    ],
+    credentials: true,
+  })
+);
 
 // routes
 app.use("/api/auth", authRoutes);
