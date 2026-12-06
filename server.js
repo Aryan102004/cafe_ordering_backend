@@ -15,11 +15,12 @@ app.use(
   cors({
     origin: [
       "http://localhost:5173",
-      "https://cafe-ordering-frontend.vercel.app"
+      "cafe-ordering-frontend.vercel.app"
     ],
     credentials: true,
   })
 );
+
 
 // routes
 app.use("/api/auth", authRoutes);
