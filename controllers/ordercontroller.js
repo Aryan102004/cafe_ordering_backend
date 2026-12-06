@@ -1,57 +1,123 @@
-const Order = require("../models/Order");
 
-/* =========================
-   PLACE ORDER
-========================= */
+const Order = require("../models/Order");
+const Food = require("../models/Food");
+
 exports.placeOrder = async (req, res) => {
   try {
-    const { items, totalAmount } = req.body;
+    const { items } = req.body;
+
+    if (!Array.isArray(items) || items.length === 0) {
+      return res.status(400).json({
+        message: "Your cart is empty",
+      });
+    }
+
+    const requestedItems = [];
+
+    for (const item of items) {
+      const quantity = Number(item.quantity);
+
+      if (
+        !item.foodId ||
+        !Number.isInteger(quantity) ||
+        quantity < 1
+      ) {
+        return res.status(400).json({
+          message: "Each order item must have a valid foodId and quantity",
+        });
+      }
+
+      requestedItems.push({
+        foodId: item.foodId,
+        quantity,
+      });
+    }
+
+    const foodIds = requestedItems.map((item) => item.foodId);
+    const foods = await Food.find({
+      _id: { $in: foodIds },
+    });
+
+    if (foods.length !== requestedItems.length) {
+      return res.status(400).json({
+        message: "One or more selected food items could not be found",
+      });
+    }
+
+    const foodById = new Map(
+      foods.map((food) => [food._id.toString(), food])
+    );
+
+    const orderItems = requestedItems.map(({ foodId, quantity }) => {
+      const food = foodById.get(foodId.toString());
+
+      if (!food || !Number.isFinite(Number(food.price))) {
+        throw new Error("A selected food item has an invalid price");
+      }
+
+      return {
+        foodId: food._id,
+        name: food.name,
+        price: Number(food.price),
+        quantity,
+      };
+    });
+
+    const totalAmount = orderItems.reduce(
+      (total, item) => total + item.price * item.quantity,
+      0
+    );
 
     const order = new Order({
       user: req.user.id,
-      items,
+      items: orderItems,
       totalAmount,
       status: "Payment Pending",
     });
 
     await order.save();
 
-    res.status(201).json({
+    return res.status(201).json({
       message: "Order placed successfully",
       order,
     });
   } catch (error) {
     console.error("PLACE ORDER ERROR:", error);
-    res.status(500).json({ message: "Failed to place order" });
+
+    return res.status(500).json({
+      message: "Failed to place order",
+    });
   }
 };
 
-/* =========================
-   USER ORDER HISTORY
-========================= */
 exports.getMyOrders = async (req, res) => {
   try {
-    const orders = await Order.find({ user: req.user.id })
-      .sort({ createdAt: -1 });
+    const orders = await Order.find({
+      user: req.user.id,
+    }).sort({ createdAt: -1 });
 
-    res.json(orders);
+    return res.json(orders);
   } catch (error) {
     console.error("GET MY ORDERS ERROR:", error);
-    res.status(500).json({ message: "Failed to load orders" });
+
+    return res.status(500).json({
+      message: "Failed to fetch orders",
+    });
   }
 };
 
-/* =========================
-   ADMIN: ALL ORDERS
-========================= */
 exports.getAllOrders = async (req, res) => {
   try {
-    const orders = await Order.find({})
-      .sort({ createdAt: -1 });
+    const orders = await Order.find({}).sort({
+      createdAt: -1,
+    });
 
-    res.json(orders);
+    return res.json(orders);
   } catch (error) {
     console.error("GET ALL ORDERS ERROR:", error);
-    res.status(500).json({ message: "Failed to load orders" });
+
+    return res.status(500).json({
+      message: "Failed to fetch orders",
+    });
   }
 };
