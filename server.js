@@ -1,4 +1,6 @@
+
 require("dotenv").config();
+
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
@@ -9,39 +11,46 @@ const orderRoutes = require("./routes/orderRoutes");
 
 const app = express();
 
-// middlewares
+// CORS configuration
+const corsOptions = {
+  origin: [
+    "http://localhost:5173",
+    "https://cafe-ordering-frontend.vercel.app",
+  ],
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+  credentials: true,
+};
+
+// Apply CORS before other middleware and routes
+app.use(cors(corsOptions));
+
+// Body parser
 app.use(express.json());
-app.use(
-  cors({
-    origin: [
-      "http://localhost:5173",
-      "cafe-ordering-frontend.vercel.app"
-    ],
-    credentials: true,
-  })
-);
 
-
-// routes
+// API routes
 app.use("/api/auth", authRoutes);
 app.use("/api/food", foodRoutes);
 app.use("/api/order", orderRoutes);
 
-// test route
+// Backend test route
 app.get("/", (req, res) => {
   res.send("Backend is running 🚀");
 });
 
-// PORT (Render needs this)
+// Render port configuration
 const PORT = process.env.PORT || 5000;
 
-// MongoDB connect
+// MongoDB connection
 mongoose
   .connect(process.env.MONGO_URI)
   .then(() => {
     console.log("MongoDB connected");
-    app.listen(PORT, () =>
-      console.log(`Server started on port ${PORT}`)
-    );
+
+    app.listen(PORT, () => {
+      console.log(`Server started on port ${PORT}`);
+    });
   })
-  .catch((err) => console.error(err));
+  .catch((err) => {
+    console.error("MongoDB connection error:", err);
+  });
