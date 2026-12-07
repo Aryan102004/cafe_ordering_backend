@@ -1,7 +1,8 @@
 
-const Order = require("../models/Order");
+const Order = require("../models/order");
 const Food = require("../models/food");
 
+/* PLACE ORDER */
 exports.placeOrder = async (req, res) => {
   try {
     const { items } = req.body;
@@ -17,13 +18,9 @@ exports.placeOrder = async (req, res) => {
     for (const item of items) {
       const quantity = Number(item.quantity);
 
-      if (
-        !item.foodId ||
-        !Number.isInteger(quantity) ||
-        quantity < 1
-      ) {
+      if (!item.foodId || !Number.isInteger(quantity) || quantity < 1) {
         return res.status(400).json({
-          message: "Each order item must have a valid foodId and quantity",
+          message: "Invalid food item or quantity",
         });
       }
 
@@ -34,13 +31,14 @@ exports.placeOrder = async (req, res) => {
     }
 
     const foodIds = requestedItems.map((item) => item.foodId);
+
     const foods = await Food.find({
       _id: { $in: foodIds },
     });
 
     if (foods.length !== requestedItems.length) {
       return res.status(400).json({
-        message: "One or more selected food items could not be found",
+        message: "One or more food items could not be found",
       });
     }
 
@@ -52,7 +50,7 @@ exports.placeOrder = async (req, res) => {
       const food = foodById.get(foodId.toString());
 
       if (!food || !Number.isFinite(Number(food.price))) {
-        throw new Error("A selected food item has an invalid price");
+        throw new Error("Invalid food price");
       }
 
       return {
@@ -81,6 +79,7 @@ exports.placeOrder = async (req, res) => {
       message: "Order placed successfully",
       order,
     });
+
   } catch (error) {
     console.error("PLACE ORDER ERROR:", error);
 
@@ -90,6 +89,8 @@ exports.placeOrder = async (req, res) => {
   }
 };
 
+
+/* USER ORDER HISTORY */
 exports.getMyOrders = async (req, res) => {
   try {
     const orders = await Order.find({
@@ -97,6 +98,7 @@ exports.getMyOrders = async (req, res) => {
     }).sort({ createdAt: -1 });
 
     return res.json(orders);
+
   } catch (error) {
     console.error("GET MY ORDERS ERROR:", error);
 
@@ -106,13 +108,16 @@ exports.getMyOrders = async (req, res) => {
   }
 };
 
+
+/* ADMIN: GET ALL ORDERS WITH CUSTOMER DETAILS */
 exports.getAllOrders = async (req, res) => {
   try {
-    const orders = await Order.find({}).sort({
-      createdAt: -1,
-    });
+    const orders = await Order.find({})
+      .populate("user", "name email phone address")
+      .sort({ createdAt: -1 });
 
     return res.json(orders);
+
   } catch (error) {
     console.error("GET ALL ORDERS ERROR:", error);
 
@@ -121,6 +126,9 @@ exports.getAllOrders = async (req, res) => {
     });
   }
 };
+
+
+/* ADMIN: UPDATE ORDER STATUS */
 exports.updateOrderStatus = async (req, res) => {
   try {
     const { status } = req.body;
@@ -133,7 +141,9 @@ exports.updateOrderStatus = async (req, res) => {
     ];
 
     if (!allowedStatuses.includes(status)) {
-      return res.status(400).json({ message: "Invalid order status" });
+      return res.status(400).json({
+        message: "Invalid order status",
+      });
     }
 
     const order = await Order.findByIdAndUpdate(
@@ -143,15 +153,21 @@ exports.updateOrderStatus = async (req, res) => {
     );
 
     if (!order) {
-      return res.status(404).json({ message: "Order not found" });
+      return res.status(404).json({
+        message: "Order not found",
+      });
     }
 
-    res.status(200).json({
+    return res.status(200).json({
       message: "Order status updated successfully",
       order,
     });
+
   } catch (error) {
     console.error("UPDATE ORDER STATUS ERROR:", error);
-    res.status(500).json({ message: "Failed to update order status" });
+
+    return res.status(500).json({
+      message: "Failed to update order status",
+    });
   }
 };
