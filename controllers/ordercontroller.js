@@ -1,5 +1,5 @@
 
-const Order = require("../models/order");
+const Order = require("../models/Order");
 const Food = require("../models/food");
 
 /* PLACE ORDER */
