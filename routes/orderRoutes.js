@@ -1,3 +1,4 @@
+
 const express = require("express");
 const router = express.Router();
 
@@ -5,16 +6,18 @@ const {
   placeOrder,
   getMyOrders,
   getAllOrders,
+  updateOrderStatus,
 } = require("../controllers/ordercontroller");
 
 const auth = require("../middleware/auth");
 const admin = require("../middleware/admin");
 
-/* USER */
+/* USER ROUTES */
 router.post("/place", auth, placeOrder);
 router.get("/my", auth, getMyOrders);
 
-/* ADMIN */
+/* ADMIN ROUTES */
 router.get("/", auth, admin, getAllOrders);
+router.put("/:id", auth, admin, updateOrderStatus);
 
 module.exports = router;
