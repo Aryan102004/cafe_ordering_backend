@@ -17,6 +17,7 @@ const admin = require("../middleware/admin");
 /* USER ROUTES */
 router.post("/place", auth, placeOrder);
 router.get("/my", auth, getMyOrders);
+router.put("/:id/cancel", auth, cancelMyOrder);
 
 /* ADMIN ROUTES */
 router.get("/", auth, admin, getAllOrders);

@@ -115,6 +115,7 @@ exports.cancelMyOrder = async (req, res) => {
         _id: req.params.id,
         user: req.user.id,
         status: "Payment Pending",
+        paymentStatus: { $ne: "Paid" },
       },
       { $set: { status: "Cancelled" } },
       { new: true, runValidators: true }
