@@ -24,6 +24,24 @@ const orderSchema = new mongoose.Schema(
       type: Number,
       required: true,
     },
+    
+
+paymentMethod: {
+  type: String,
+  enum: ["UPI", "Cash"],
+  required: true,
+},
+
+paymentStatus: {
+  type: String,
+  enum: ["Pending Verification", "Payment Due", "Paid"],
+  default: "Payment Due",
+},
+
+transactionReference: {
+  type: String,
+  default: "",
+},
 
     status: {
       type: String,

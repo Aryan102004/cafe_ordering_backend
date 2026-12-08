@@ -8,6 +8,7 @@ const {
   getAllOrders,
   updateOrderStatus,
   cancelMyOrder,
+  confirmPayment,
 } = require("../controllers/ordercontroller");
 
 const auth = require("../middleware/auth");
@@ -20,5 +21,6 @@ router.get("/my", auth, getMyOrders);
 /* ADMIN ROUTES */
 router.get("/", auth, admin, getAllOrders);
 router.put("/:id", auth, admin, updateOrderStatus);
+router.put("/:id/payment", auth, admin, confirmPayment);
 
 module.exports = router;
