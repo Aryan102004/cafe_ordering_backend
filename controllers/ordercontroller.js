@@ -127,6 +127,53 @@ exports.getAllOrders = async (req, res) => {
   }
 };
 
+/* USER: CANCEL OWN ORDER */
+exports.cancelMyOrder = async (req, res) => {
+  try {
+    const order = await Order.findOneAndUpdate(
+      {
+        _id: req.params.id,
+        user: req.user.id,
+        status: "Payment Pending",
+      },
+      {
+        $set: { status: "Cancelled" },
+      },
+      {
+        new: true,
+        runValidators: true,
+      }
+    );
+
+    if (!order) {
+      const existingOrder = await Order.findOne({
+        _id: req.params.id,
+        user: req.user.id,
+      });
+
+      if (!existingOrder) {
+        return res.status(404).json({
+          message: "Order not found",
+        });
+      }
+
+      return res.status(400).json({
+        message: "This order can no longer be cancelled.",
+      });
+    }
+
+    return res.status(200).json({
+      message: "Order cancelled successfully",
+      order,
+    });
+  } catch (error) {
+    console.error("CANCEL ORDER ERROR:", error);
+
+    return res.status(500).json({
+      message: "Failed to cancel order",
+    });
+  }
+};
 
 /* ADMIN: UPDATE ORDER STATUS */
 exports.updateOrderStatus = async (req, res) => {

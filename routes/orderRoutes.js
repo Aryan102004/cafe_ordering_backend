@@ -7,6 +7,7 @@ const {
   getMyOrders,
   getAllOrders,
   updateOrderStatus,
+  cancelMyOrder,
 } = require("../controllers/ordercontroller");
 
 const auth = require("../middleware/auth");
